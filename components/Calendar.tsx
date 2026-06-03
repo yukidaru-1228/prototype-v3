@@ -1,14 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
-import { ScheduleEvent } from "../lib/types";
+import { ScheduleEvent, EventGroup } from "../lib/types";
 
 type CalendarProps = {
   events: ScheduleEvent[];
+  groups: EventGroup[];
   onEventClick: (event: ScheduleEvent) => void;
+  onGroupClick: (group: EventGroup) => void;
 };
 
-export default function Calendar({ events, onEventClick }: CalendarProps) {
+export default function Calendar({ events, groups, onEventClick, onGroupClick }: CalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
 
   const year = currentDate.getFullYear();
@@ -41,12 +43,6 @@ export default function Calendar({ events, onEventClick }: CalendarProps) {
     setCurrentDate(new Date());
   };
 
-  // 特定の日付の予定を取得する
-  const getEventsForDate = (date: Date) => {
-    const dateString = formatDate(date);
-    return events.filter((event) => event.date === dateString);
-  };
-
   const formatDate = (date: Date) => {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -68,6 +64,31 @@ export default function Calendar({ events, onEventClick }: CalendarProps) {
   };
 
   const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+
+  // 特定の日付に属するグループと単体イベントを取得してソートする
+  const getDayItems = (date: Date) => {
+    const dateStr = formatDate(date);
+    const dayGroups = groups.filter((g) => g.date === dateStr);
+    const daySoloEvents = events.filter((e) => e.date === dateStr && !e.groupId);
+
+    const getStartTime = (item: { type: "group" | "event"; data: any }) => {
+      if (item.type === "event") {
+        return item.data.startTime || "00:00";
+      } else {
+        const groupEvents = events.filter((e) => e.groupId === item.data.id);
+        if (groupEvents.length === 0) return "00:00";
+        const startTimes = groupEvents.map((e) => e.startTime).filter(Boolean).sort();
+        return startTimes[0] || "00:00";
+      }
+    };
+
+    const items: Array<{ type: "group" | "event"; data: any }> = [
+      ...dayGroups.map((g) => ({ type: "group" as const, data: g })),
+      ...daySoloEvents.map((e) => ({ type: "event" as const, data: e })),
+    ];
+
+    return items.sort((a, b) => getStartTime(a).localeCompare(getStartTime(b)));
+  };
 
   return (
     <div className="w-full bg-card-bg border border-border rounded-3xl shadow-xl overflow-hidden animate-fadeIn">
@@ -152,9 +173,9 @@ export default function Calendar({ events, onEventClick }: CalendarProps) {
       {/* 日付グリッド */}
       <div className="grid grid-cols-7 divide-x divide-y divide-border border-t border-border">
         {calendarDays.map((date, index) => {
-          const dateEvents = getEventsForDate(date);
           const currentMonth = isCurrentMonth(date);
           const today = isToday(date);
+          const dayItems = getDayItems(date);
 
           return (
             <div
@@ -186,25 +207,48 @@ export default function Calendar({ events, onEventClick }: CalendarProps) {
 
               {/* 日付ごとの予定リスト */}
               <div className="flex-1 space-y-1 overflow-y-auto max-h-[70px] md:max-h-[90px] pr-0.5 scrollbar-thin">
-                {dateEvents
-                  .sort((a, b) => (a.startTime || "00:00").localeCompare(b.startTime || "00:00"))
-                  .map((event) => (
-                    <button
-                      key={event.id}
-                      onClick={() => onEventClick(event)}
-                      className="w-full text-left px-2 py-1 text-[10px] md:text-xs rounded-lg bg-accent/10 hover:bg-accent/20 border border-accent/20 text-accent transition-all duration-200 truncate block shadow-sm hover:scale-[1.01]"
-                      title={`${event.startTime || "終日"} ${event.title}`}
-                    >
-                      <div className="font-semibold flex items-center gap-1">
-                        {event.startTime && (
-                          <span className="opacity-75 flex-shrink-0">
-                            {event.startTime}
-                          </span>
-                        )}
-                        <span className="truncate">{event.title}</span>
-                      </div>
-                    </button>
-                  ))}
+                {dayItems.map((item) => {
+                  if (item.type === "group") {
+                    const group = item.data;
+                    return (
+                      <button
+                        key={group.id}
+                        onClick={() => onGroupClick(group)}
+                        style={{
+                          backgroundColor: group.color + "20",
+                          borderColor: group.color + "40",
+                          color: group.color,
+                        }}
+                        className="w-full text-left px-2 py-1 text-[10px] md:text-xs rounded-lg border transition-all duration-200 truncate block shadow-sm hover:scale-[1.01]"
+                        title={`グループ: ${group.title}`}
+                      >
+                        <div className="font-semibold flex items-center gap-1">
+                          <span className="text-[8px] px-1 bg-white/70 dark:bg-slate-900/70 border border-current rounded font-medium scale-90">G</span>
+                          <span className="truncate">{group.title}</span>
+                        </div>
+                      </button>
+                    );
+                  } else {
+                    const event = item.data;
+                    return (
+                      <button
+                        key={event.id}
+                        onClick={() => onEventClick(event)}
+                        className="w-full text-left px-2 py-1 text-[10px] md:text-xs rounded-lg bg-secondary-bg hover:bg-secondary-bg/80 border border-border text-primary transition-all duration-200 truncate block shadow-sm hover:scale-[1.01]"
+                        title={`予定: ${event.startTime || "終日"} ${event.title}`}
+                      >
+                        <div className="font-semibold flex items-center gap-1">
+                          {event.startTime && (
+                            <span className="opacity-75 flex-shrink-0 text-[9px]">
+                              {event.startTime}
+                            </span>
+                          )}
+                          <span className="truncate">{event.title}</span>
+                        </div>
+                      </button>
+                    );
+                  }
+                })}
               </div>
             </div>
           );
