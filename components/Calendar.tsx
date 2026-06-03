@@ -70,11 +70,11 @@ export default function Calendar({ events, onEventClick }: CalendarProps) {
   const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
 
   return (
-    <div className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl overflow-hidden animate-fadeIn">
+    <div className="w-full bg-card-bg border border-border rounded-3xl shadow-xl overflow-hidden animate-fadeIn">
       {/* カレンダーコントロール */}
-      <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4 bg-slate-50/50 dark:bg-slate-950/20">
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
-          <span className="text-violet-650 dark:text-violet-400">
+      <div className="px-6 py-5 border-b border-border flex flex-col sm:flex-row justify-between items-center gap-4 bg-secondary-bg/50">
+        <h2 className="text-xl font-bold text-primary flex items-center gap-2">
+          <span className="text-accent">
             {year}年
           </span>
           <span>{month + 1}月</span>
@@ -82,14 +82,14 @@ export default function Calendar({ events, onEventClick }: CalendarProps) {
         <div className="flex items-center gap-2">
           <button
             onClick={goToday}
-            className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl transition-all duration-200"
+            className="px-4 py-2 text-sm font-medium text-primary hover:bg-secondary-bg border border-border rounded-xl transition-all duration-200"
           >
             今日
           </button>
-          <div className="flex bg-slate-100 dark:bg-slate-805 p-1 rounded-xl">
+          <div className="flex bg-secondary-bg p-1 rounded-xl">
             <button
               onClick={prevMonth}
-              className="p-2 text-slate-650 dark:text-slate-350 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-all duration-200"
+              className="p-2 text-secondary hover:bg-card-bg rounded-lg transition-all duration-200"
               title="前月"
             >
               <svg
@@ -109,7 +109,7 @@ export default function Calendar({ events, onEventClick }: CalendarProps) {
             </button>
             <button
               onClick={nextMonth}
-              className="p-2 text-slate-650 dark:text-slate-350 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-all duration-200"
+              className="p-2 text-secondary hover:bg-card-bg rounded-lg transition-all duration-200"
               title="翌月"
             >
               <svg
@@ -132,16 +132,16 @@ export default function Calendar({ events, onEventClick }: CalendarProps) {
       </div>
 
       {/* 曜日ヘッダー */}
-      <div className="grid grid-cols-7 border-b border-slate-100 dark:border-slate-800 text-center py-3 bg-slate-50/30 dark:bg-slate-950/10">
+      <div className="grid grid-cols-7 border-b border-border text-center py-3 bg-secondary-bg/30">
         {weekdays.map((day, idx) => (
           <div
             key={day}
             className={`text-xs font-bold uppercase tracking-wider ${
               idx === 0
-                ? "text-rose-500"
+                ? "text-danger"
                 : idx === 6
-                ? "text-indigo-500"
-                : "text-slate-400 dark:text-slate-500"
+                ? "text-accent"
+                : "text-secondary"
             }`}
           >
             {day}
@@ -150,7 +150,7 @@ export default function Calendar({ events, onEventClick }: CalendarProps) {
       </div>
 
       {/* 日付グリッド */}
-      <div className="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800/60 border-t border-slate-100 dark:border-slate-800/60">
+      <div className="grid grid-cols-7 divide-x divide-y divide-border border-t border-border">
         {calendarDays.map((date, index) => {
           const dateEvents = getEventsForDate(date);
           const currentMonth = isCurrentMonth(date);
@@ -161,8 +161,8 @@ export default function Calendar({ events, onEventClick }: CalendarProps) {
               key={index}
               className={`min-h-[85px] md:min-h-[110px] p-2 flex flex-col transition-colors duration-200 ${
                 currentMonth
-                  ? "bg-white dark:bg-slate-900"
-                  : "bg-slate-50/50 dark:bg-slate-955/10 text-slate-400 dark:text-slate-600"
+                  ? "bg-card-bg"
+                  : "bg-secondary-bg/50 text-secondary/70"
               }`}
             >
               {/* 日付番号 */}
@@ -170,14 +170,14 @@ export default function Calendar({ events, onEventClick }: CalendarProps) {
                 <span
                   className={`flex items-center justify-center w-6 h-6 text-xs font-semibold rounded-full ${
                     today
-                      ? "bg-violet-650 text-white shadow-md shadow-violet-500/20"
+                      ? "bg-accent text-accent-text shadow-md shadow-accent/20"
                       : currentMonth
                       ? date.getDay() === 0
-                        ? "text-rose-500"
+                        ? "text-danger"
                         : date.getDay() === 6
-                        ? "text-indigo-500"
-                        : "text-slate-750 dark:text-slate-350"
-                      : "text-slate-400 dark:text-slate-605"
+                        ? "text-accent"
+                        : "text-primary"
+                      : "text-secondary"
                   }`}
                 >
                   {date.getDate()}
@@ -192,7 +192,7 @@ export default function Calendar({ events, onEventClick }: CalendarProps) {
                     <button
                       key={event.id}
                       onClick={() => onEventClick(event)}
-                      className="w-full text-left px-2 py-1 text-[10px] md:text-xs rounded-lg bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/40 dark:hover:bg-violet-900/40 border border-violet-100/50 dark:border-violet-850/30 text-violet-700 dark:text-violet-300 transition-all duration-200 truncate block shadow-sm hover:scale-[1.01]"
+                      className="w-full text-left px-2 py-1 text-[10px] md:text-xs rounded-lg bg-accent/10 hover:bg-accent/20 border border-accent/20 text-accent transition-all duration-200 truncate block shadow-sm hover:scale-[1.01]"
                       title={`${event.startTime || "終日"} ${event.title}`}
                     >
                       <div className="font-semibold flex items-center gap-1">

@@ -1,9 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
+function getMimeType(filename: string, originalType: string): string {
+  const ext = filename.split(".").pop()?.toLowerCase();
+  const mimeMap: Record<string, string> = {
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    gif: "image/gif",
+    webp: "image/webp",
+    heic: "image/heic",
+    heif: "image/heif",
+  };
+  return mimeMap[ext || ""] || originalType || "image/jpeg";
+}
+
 export async function POST(request: NextRequest) {
   try {
-    const { image } = await request.json();
+    const { image, fileName, fileType } = await request.json();
 
     if (!image) {
       return NextResponse.json(
@@ -61,13 +75,24 @@ LINEのトーク画面、メール、チャットなどのスクリーンショ�
 JSONのみを返してください。説明文やマークダウンの\`\`\`は不要です。`;
 
     // base64データのプレフィックス (e.g., "data:image/png;base64,") から mimeType と実際のデータを抽出
-    const match = image.match(/^data:(image\/\w+);base64,(.+)$/);
-    let mimeType = "image/jpeg";
+    const match = image.match(/^data:([^;]+);base64,(.+)$/);
+    let originalType = "";
     let base64Data = image;
 
     if (match) {
-      mimeType = match[1];
+      originalType = match[1];
       base64Data = match[2];
+    }
+
+    const mimeType = getMimeType(fileName || "", fileType || originalType);
+
+    // サポートされているMIMEタイプを制限
+    const supportedMimeTypes = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/heic", "image/heif"];
+    if (!supportedMimeTypes.includes(mimeType)) {
+      return NextResponse.json(
+        { error: "画像の読み込みに失敗しました。JPEGまたはPNG形式の画像をお試しください。" },
+        { status: 400 }
+      );
     }
 
     const genAI = new GoogleGenerativeAI(apiKey);

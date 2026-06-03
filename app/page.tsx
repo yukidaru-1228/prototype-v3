@@ -34,13 +34,13 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 py-10 px-4 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-primary-bg py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto space-y-8 animate-fadeIn">
         
         {/* ヘッダーエリア */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white/60 dark:bg-slate-900/60 backdrop-blur-md p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 shadow-md">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-card-bg/60 backdrop-blur-md p-6 rounded-3xl border border-border/50 shadow-md">
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-violet-650 rounded-2xl text-white shadow-lg shadow-violet-500/30">
+            <div className="p-3 bg-accent rounded-2xl text-accent-text shadow-lg shadow-accent/20">
               <svg
                 className="w-6 h-6"
                 fill="none"
@@ -57,10 +57,10 @@ export default function Home() {
               </svg>
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-800 dark:text-slate-100 tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-black text-primary tracking-tight">
                 AI予定自動抽出カレンダー
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+              <p className="text-xs sm:text-sm text-secondary font-medium">
                 スクリーンショット画像からAIが予定を自動抽出して登録
               </p>
             </div>
@@ -68,7 +68,7 @@ export default function Home() {
           
           <Link
             href="/upload"
-            className="flex items-center justify-center gap-2 px-6 py-3 font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 active:from-violet-800 active:to-indigo-800 rounded-2xl transition-all duration-200 shadow-md hover:shadow-xl hover:shadow-violet-500/10 active:scale-95"
+            className="flex items-center justify-center gap-2 px-6 py-3 font-semibold text-accent-text bg-accent hover:bg-accent-hover active:opacity-90 rounded-2xl transition-all duration-200 shadow-md hover:shadow-xl active:scale-95"
           >
             <svg
               className="w-5 h-5"
@@ -92,8 +92,8 @@ export default function Home() {
         {isLoaded ? (
           <Calendar events={events} onEventClick={handleEventClick} />
         ) : (
-          <div className="w-full h-[500px] flex items-center justify-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl">
-            <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-violet-600"></div>
+          <div className="w-full h-[500px] flex items-center justify-center bg-card-bg border border-border rounded-3xl shadow-xl">
+            <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-accent"></div>
           </div>
         )}
       </div>

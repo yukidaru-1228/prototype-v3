@@ -18,11 +18,11 @@ export default function EventCard({ event, onChange, onRemove }: EventCardProps)
   };
 
   return (
-    <div className="w-full p-6 border border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 shadow-lg hover:shadow-xl transition-all duration-300 relative group animate-fadeIn">
+    <div className="w-full p-6 border border-border rounded-2xl bg-card-bg shadow-lg hover:shadow-xl transition-all duration-300 relative group animate-fadeIn">
       {/* 削除ボタン（右上） */}
       <button
         onClick={() => onRemove(event.tempId)}
-        className="absolute top-4 right-4 p-2 text-slate-400 hover:text-rose-500 dark:text-slate-500 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-full transition-all duration-200"
+        className="absolute top-4 right-4 p-2 text-secondary hover:text-danger hover:bg-danger/10 rounded-full transition-all duration-200"
         title="この予定を除外"
       >
         <svg
@@ -44,8 +44,8 @@ export default function EventCard({ event, onChange, onRemove }: EventCardProps)
       <div className="space-y-4">
         {/* タイトル */}
         <div>
-          <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-            タイトル / 件名 <span className="text-rose-500">*</span>
+          <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
+            タイトル / 件名 <span className="text-danger">*</span>
           </label>
           <input
             type="text"
@@ -53,53 +53,53 @@ export default function EventCard({ event, onChange, onRemove }: EventCardProps)
             value={event.title}
             onChange={(e) => handleChange("title", e.target.value)}
             placeholder="例: ランチミーティング"
-            className="w-full px-4 py-2 text-base border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-200"
+            className="w-full px-4 py-2 text-base border border-border rounded-xl bg-secondary-bg text-primary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200"
           />
         </div>
 
         {/* 日付と時間 */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-              日付 <span className="text-rose-500">*</span>
+            <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
+              日付 <span className="text-danger">*</span>
             </label>
             <input
               type="date"
               required
               value={event.date}
               onChange={(e) => handleChange("date", e.target.value)}
-              className="w-full px-4 py-2 text-sm border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-200"
+              className="w-full px-4 py-2 text-sm border border-border rounded-xl bg-secondary-bg text-primary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
               開始時刻
             </label>
             <input
               type="time"
               value={event.startTime}
               onChange={(e) => handleChange("startTime", e.target.value)}
-              className="w-full px-4 py-2 text-sm border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-200"
+              className="w-full px-4 py-2 text-sm border border-border rounded-xl bg-secondary-bg text-primary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+            <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
               終了時刻
             </label>
             <input
               type="time"
               value={event.endTime}
               onChange={(e) => handleChange("endTime", e.target.value)}
-              className="w-full px-4 py-2 text-sm border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-200"
+              className="w-full px-4 py-2 text-sm border border-border rounded-xl bg-secondary-bg text-primary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200"
             />
           </div>
         </div>
 
         {/* 場所 */}
         <div>
-          <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
             場所
           </label>
           <input
@@ -107,13 +107,13 @@ export default function EventCard({ event, onChange, onRemove }: EventCardProps)
             value={event.location}
             onChange={(e) => handleChange("location", e.target.value)}
             placeholder="例: ○○カフェ、会議室A"
-            className="w-full px-4 py-2 text-sm border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-200"
+            className="w-full px-4 py-2 text-sm border border-border rounded-xl bg-secondary-bg text-primary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200"
           />
         </div>
 
         {/* メモ */}
         <div>
-          <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+          <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
             メモ
           </label>
           <textarea
@@ -121,7 +121,7 @@ export default function EventCard({ event, onChange, onRemove }: EventCardProps)
             onChange={(e) => handleChange("memo", e.target.value)}
             placeholder="詳細やURLなど"
             rows={2}
-            className="w-full px-4 py-2 text-sm border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all duration-200 resize-none"
+            className="w-full px-4 py-2 text-sm border border-border rounded-xl bg-secondary-bg text-primary focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all duration-200 resize-none"
           />
         </div>
       </div>

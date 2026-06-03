@@ -13,17 +13,20 @@ type TempExtractedEvent = Omit<ScheduleEvent, "id" | "createdAt"> & { tempId: st
 export default function UploadPage() {
   const router = useRouter();
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [imageMeta, setImageMeta] = useState<{ name: string; type: string } | null>(null);
   const [isExtracting, setIsExtracting] = useState(false);
   const [extractedEvents, setExtractedEvents] = useState<TempExtractedEvent[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const handleImageSelected = (base64Image: string) => {
+  const handleImageSelected = (base64Image: string, name: string, type: string) => {
     setSelectedImage(base64Image);
+    setImageMeta({ name, type });
     setError(null);
   };
 
   const handleClearImage = () => {
     setSelectedImage(null);
+    setImageMeta(null);
     setExtractedEvents([]);
     setError(null);
   };
@@ -41,7 +44,11 @@ export default function UploadPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ image: selectedImage }),
+        body: JSON.stringify({
+          image: selectedImage,
+          fileName: imageMeta?.name || "",
+          fileType: imageMeta?.type || "",
+        }),
       });
 
       const data = await response.json();
@@ -71,7 +78,7 @@ export default function UploadPage() {
       }
     } catch (err: any) {
       console.error(err);
-      setError("エラーが発生しました。もう一度お試しください。");
+      setError(err.message || "エラーが発生しました。もう一度お試しください。");
     } finally {
       setIsExtracting(false);
     }
@@ -115,13 +122,13 @@ export default function UploadPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 py-10 px-4 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-primary-bg py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-8 animate-fadeIn">
         {/* ヘッダー */}
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-355 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-2xl transition-all duration-205 shadow-sm active:scale-95"
+            className="p-3 bg-card-bg border border-border text-secondary hover:bg-secondary-bg rounded-2xl transition-all duration-200 shadow-sm active:scale-95"
             title="カレンダーに戻る"
           >
             <svg
@@ -140,10 +147,10 @@ export default function UploadPage() {
             </svg>
           </Link>
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-800 dark:text-slate-100 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black text-primary tracking-tight">
               スクショから予定を追加
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-xs sm:text-sm text-secondary">
               画像の解析と抽出結果の確認・登録を行います
             </p>
           </div>
@@ -152,14 +159,14 @@ export default function UploadPage() {
         {/* 状態に応じたUIの表示 */}
         {extractedEvents.length === 0 && !isExtracting ? (
           /* アップロード画面 */
-          <div className="flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl space-y-6">
+          <div className="flex flex-col items-center justify-center p-8 bg-card-bg border border-border rounded-3xl shadow-xl space-y-6">
             <UploadZone
               onImageSelected={handleImageSelected}
               onClear={handleClearImage}
             />
 
             {error && (
-              <div className="w-full max-w-md p-4 bg-rose-50 dark:bg-rose-955/20 border border-rose-150 dark:border-rose-900/35 text-rose-700 dark:text-rose-400 text-sm font-semibold rounded-2xl flex items-center gap-2">
+              <div className="w-full max-w-md p-4 bg-danger/10 border border-danger/30 text-danger text-sm font-semibold rounded-2xl flex items-center gap-2">
                 <svg
                   className="w-5 h-5 flex-shrink-0"
                   fill="none"
@@ -181,7 +188,7 @@ export default function UploadPage() {
             {selectedImage && (
               <button
                 onClick={handleExtract}
-                className="w-full max-w-md py-4 text-base font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 active:scale-95 transition-all duration-200 rounded-2xl shadow-lg shadow-violet-500/20"
+                className="w-full max-w-md py-4 text-base font-bold text-accent-text bg-accent hover:bg-accent-hover active:scale-95 transition-all duration-200 rounded-2xl shadow-lg"
               >
                 予定を抽出する
               </button>
@@ -189,17 +196,17 @@ export default function UploadPage() {
           </div>
         ) : isExtracting ? (
           /* ローディング画面 */
-          <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xl space-y-6 min-h-[400px]">
+          <div className="flex flex-col items-center justify-center p-12 bg-card-bg border border-border rounded-3xl shadow-xl space-y-6 min-h-[400px]">
             <div className="relative flex items-center justify-center">
               {/* 美しい二重スピナー */}
-              <div className="w-16 h-16 border-4 border-violet-100 border-t-violet-600 rounded-full animate-spin"></div>
-              <div className="absolute w-10 h-10 border-4 border-indigo-100 border-b-indigo-500 rounded-full animate-spin-reverse"></div>
+              <div className="w-16 h-16 border-4 border-accent/20 border-t-accent rounded-full animate-spin"></div>
+              <div className="absolute w-10 h-10 border-4 border-accent/20 border-b-accent/70 rounded-full animate-spin-reverse"></div>
             </div>
             <div className="text-center space-y-2">
-              <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">
+              <h3 className="text-lg font-bold text-primary">
                 AIが画像を解析中...
               </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
+              <p className="text-sm text-secondary max-w-xs mx-auto">
                 スクリーンショットからイベント名や日時を自動抽出しています。数秒お待ちください。
               </p>
             </div>
@@ -207,8 +214,8 @@ export default function UploadPage() {
         ) : (
           /* 抽出結果の確認画面 */
           <div className="space-y-6">
-            <div className="flex justify-between items-center bg-violet-50 dark:bg-violet-955/20 border border-violet-100/50 dark:border-violet-900/30 px-6 py-4 rounded-2xl">
-              <span className="text-sm font-bold text-violet-700 dark:text-violet-300">
+            <div className="flex justify-between items-center bg-accent/10 border border-accent/20 px-6 py-4 rounded-2xl">
+              <span className="text-sm font-bold text-accent">
                 AIが {extractedEvents.length} 件の予定を検出しました。内容を確認し、必要に応じて変更してください。
               </span>
             </div>
@@ -225,24 +232,24 @@ export default function UploadPage() {
             </div>
 
             {/* フッターアクション */}
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white dark:bg-slate-900 p-6 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-lg">
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-card-bg p-6 border border-border rounded-3xl shadow-lg">
               <button
                 onClick={handleCancel}
-                className="w-full sm:w-auto px-6 py-3 font-semibold text-slate-600 hover:text-slate-850 dark:text-slate-400 dark:hover:text-slate-200 transition-colors duration-200"
+                className="w-full sm:w-auto px-6 py-3 font-semibold text-secondary hover:text-primary transition-colors duration-200"
               >
                 キャンセル
               </button>
               <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                 <button
                   onClick={handleClearImage}
-                  className="w-full sm:w-auto px-6 py-3 font-semibold text-slate-700 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl transition-all duration-200"
+                  className="w-full sm:w-auto px-6 py-3 font-semibold text-primary hover:bg-secondary-bg border border-border rounded-2xl transition-all duration-200"
                 >
                   別の画像を試す
                 </button>
                 <button
                   onClick={handleSaveAll}
                   disabled={extractedEvents.length === 0}
-                  className="w-full sm:w-auto px-8 py-3 font-bold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-2xl shadow-lg shadow-violet-500/20 transition-all duration-200"
+                  className="w-full sm:w-auto px-8 py-3 font-bold text-accent-text bg-accent hover:bg-accent-hover active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-2xl shadow-lg transition-all duration-200"
                 >
                   カレンダーに追加 ({extractedEvents.length}件)
                 </button>

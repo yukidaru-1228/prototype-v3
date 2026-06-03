@@ -44,19 +44,19 @@ export default function EventDetail({ event, onClose, onUpdate, onDelete }: Even
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-955/60 backdrop-blur-sm animate-fadeIn">
       {/* 背景クリックで閉じる */}
       <div className="absolute inset-0" onClick={onClose} />
 
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-800 transform transition-all duration-300 animate-scaleIn">
+      <div className="relative w-full max-w-lg bg-card-bg rounded-3xl shadow-2xl overflow-hidden border border-border transform transition-all duration-300 animate-scaleIn">
         {/* ヘッダー */}
-        <div className="px-6 py-4 bg-gradient-to-r from-violet-600 to-indigo-600 text-white flex justify-between items-center">
+        <div className="px-6 py-4 bg-accent text-accent-text flex justify-between items-center">
           <h3 className="text-lg font-bold">
             {isEditing ? "予定の編集" : "予定の詳細"}
           </h3>
           <button
             onClick={onClose}
-            className="p-1 rounded-full hover:bg-white/20 transition-all duration-205"
+            className="p-1 rounded-full hover:bg-white/20 transition-all duration-200"
           >
             <svg
               className="w-6 h-6"
@@ -80,78 +80,78 @@ export default function EventDetail({ event, onClose, onUpdate, onDelete }: Even
           {isEditing ? (
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  タイトル <span className="text-rose-500">*</span>
+                <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
+                  タイトル <span className="text-danger">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full px-4 py-2 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-4 py-2 border border-border rounded-xl bg-secondary-bg text-primary focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                    日付 <span className="text-rose-500">*</span>
+                  <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
+                    日付 <span className="text-danger">*</span>
                   </label>
                   <input
                     type="date"
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full px-4 py-2 text-sm border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    className="w-full px-4 py-2 text-sm border border-border rounded-xl bg-secondary-bg text-primary focus:outline-none focus:ring-2 focus:ring-accent"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
                     開始時刻
                   </label>
                   <input
                     type="time"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full px-4 py-2 text-sm border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    className="w-full px-4 py-2 text-sm border border-border rounded-xl bg-secondary-bg text-primary focus:outline-none focus:ring-2 focus:ring-accent"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
                     終了時刻
                   </label>
                   <input
                     type="time"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full px-4 py-2 text-sm border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    className="w-full px-4 py-2 text-sm border border-border rounded-xl bg-secondary-bg text-primary focus:outline-none focus:ring-2 focus:ring-accent"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
                   場所
                 </label>
                 <input
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="w-full px-4 py-2 text-sm border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-4 py-2 text-sm border border-border rounded-xl bg-secondary-bg text-primary focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-secondary uppercase tracking-wider mb-1">
                   メモ
                 </label>
                 <textarea
                   value={memo}
                   onChange={(e) => setMemo(e.target.value)}
                   rows={3}
-                  className="w-full px-4 py-2 text-sm border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-violet-500 resize-none"
+                  className="w-full px-4 py-2 text-sm border border-border rounded-xl bg-secondary-bg text-primary focus:outline-none focus:ring-2 focus:ring-accent resize-none"
                 />
               </div>
             </div>
@@ -159,16 +159,16 @@ export default function EventDetail({ event, onClose, onUpdate, onDelete }: Even
             <div className="space-y-4">
               {/* 表示モード */}
               <div className="flex flex-col gap-1">
-                <h4 className="text-xl font-bold text-slate-800 dark:text-slate-100 break-words">
+                <h4 className="text-xl font-bold text-primary break-words">
                   {event.title}
                 </h4>
               </div>
 
-              <div className="flex flex-wrap items-center gap-y-2 gap-x-6 text-sm text-slate-650 dark:text-slate-350">
+              <div className="flex flex-wrap items-center gap-y-2 gap-x-6 text-sm text-secondary">
                 {/* 日時 */}
                 <div className="flex items-center gap-2">
                   <svg
-                    className="w-4 h-4 text-violet-500"
+                    className="w-4 h-4 text-accent"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -192,7 +192,7 @@ export default function EventDetail({ event, onClose, onUpdate, onDelete }: Even
                 {event.location && (
                   <div className="flex items-center gap-2">
                     <svg
-                      className="w-4 h-4 text-violet-500"
+                      className="w-4 h-4 text-accent"
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -218,11 +218,11 @@ export default function EventDetail({ event, onClose, onUpdate, onDelete }: Even
 
               {/* メモ */}
               {event.memo && (
-                <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-                  <h5 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <div className="pt-4 border-t border-border">
+                  <h5 className="text-xs font-semibold text-secondary uppercase tracking-wider mb-2">
                     メモ
                   </h5>
-                  <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-words bg-slate-50 dark:bg-slate-950 p-4 rounded-xl">
+                  <p className="text-sm text-primary whitespace-pre-wrap break-words bg-secondary-bg p-4 rounded-xl">
                     {event.memo}
                   </p>
                 </div>
@@ -232,18 +232,18 @@ export default function EventDetail({ event, onClose, onUpdate, onDelete }: Even
         </div>
 
         {/* フッター */}
-        <div className="px-6 py-4 bg-slate-50 dark:bg-slate-955 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+        <div className="px-6 py-4 bg-secondary-bg border-t border-border flex justify-between items-center">
           {isEditing ? (
             <>
               <button
                 onClick={() => setIsEditing(false)}
-                className="px-4 py-2 text-sm font-medium text-slate-650 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors duration-200"
+                className="px-4 py-2 text-sm font-medium text-secondary hover:text-primary transition-colors duration-200"
               >
                 キャンセル
               </button>
               <button
                 onClick={handleSave}
-                className="px-5 py-2 text-sm font-medium text-white bg-violet-600 hover:bg-violet-700 active:bg-violet-800 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 active:scale-95"
+                className="px-5 py-2 text-sm font-medium text-accent-text bg-accent hover:bg-accent-hover active:bg-accent/80 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 active:scale-95"
               >
                 保存する
               </button>
@@ -252,20 +252,20 @@ export default function EventDetail({ event, onClose, onUpdate, onDelete }: Even
             <>
               <button
                 onClick={handleDelete}
-                className="px-4 py-2 text-sm font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition-all duration-200"
+                className="px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10 rounded-xl transition-all duration-200"
               >
                 削除する
               </button>
               <div className="flex gap-2">
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-350 hover:bg-slate-200/50 dark:hover:bg-slate-800 rounded-xl transition-all duration-200"
+                  className="px-4 py-2 text-sm font-medium text-secondary hover:bg-secondary-bg rounded-xl transition-all duration-200"
                 >
                   編集
                 </button>
                 <button
                   onClick={onClose}
-                  className="px-5 py-2 text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-xl shadow-md transition-all duration-200"
+                  className="px-5 py-2 text-sm font-medium text-primary bg-secondary-bg hover:bg-secondary-bg/85 border border-border rounded-xl shadow-md transition-all duration-200"
                 >
                   閉じる
                 </button>

@@ -8,6 +8,29 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      colors: {
+        primary: {
+          DEFAULT: 'var(--text-primary)',
+          bg: 'var(--bg-primary)',
+        },
+        secondary: {
+          DEFAULT: 'var(--text-secondary)',
+          bg: 'var(--bg-secondary)',
+        },
+        card: {
+          bg: 'var(--bg-card)',
+        },
+        border: {
+          DEFAULT: 'var(--border-color)',
+        },
+        accent: {
+          DEFAULT: 'var(--accent)',
+          hover: 'var(--accent-hover)',
+          text: 'var(--accent-text)',
+        },
+        danger: 'var(--danger)',
+        success: 'var(--success)',
+      },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic":

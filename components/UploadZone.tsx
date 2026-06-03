@@ -3,7 +3,7 @@
 import React, { useState, useRef } from "react";
 
 type UploadZoneProps = {
-  onImageSelected: (base64Image: string) => void;
+  onImageSelected: (base64Image: string, fileName: string, fileType: string) => void;
   onClear: () => void;
 };
 
@@ -13,7 +13,13 @@ export default function UploadZone({ onImageSelected, onClear }: UploadZoneProps
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const processFile = (file: File) => {
-    if (!file.type.startsWith("image/")) {
+    const isImageFile = (f: File) => {
+      if (f.type && f.type.startsWith("image/")) return true;
+      const ext = f.name.split(".").pop()?.toLowerCase();
+      return ["jpg", "jpeg", "png", "gif", "webp", "heic"].includes(ext || "");
+    };
+
+    if (!isImageFile(file)) {
       alert("画像ファイルを選択してください。");
       return;
     }
@@ -22,7 +28,7 @@ export default function UploadZone({ onImageSelected, onClear }: UploadZoneProps
     reader.onload = (e) => {
       if (e.target?.result && typeof e.target.result === "string") {
         setPreviewUrl(e.target.result);
-        onImageSelected(e.target.result);
+        onImageSelected(e.target.result, file.name, file.type);
       }
     };
     reader.readAsDataURL(file);
@@ -77,8 +83,8 @@ export default function UploadZone({ onImageSelected, onClear }: UploadZoneProps
           onClick={handleButtonClick}
           className={`flex flex-col items-center justify-center w-full min-h-[350px] p-6 border-2 border-dashed rounded-2xl cursor-pointer transition-all duration-300 ${
             isDragActive
-              ? "border-violet-500 bg-violet-50/50 dark:bg-violet-950/20 scale-[1.02]"
-              : "border-slate-300 dark:border-slate-700 hover:border-violet-400 hover:bg-slate-50/50 dark:hover:bg-slate-900/30"
+              ? "border-accent bg-accent/10 scale-[1.02]"
+              : "border-border hover:border-accent hover:bg-secondary-bg/30"
           }`}
         >
           <input
@@ -88,7 +94,7 @@ export default function UploadZone({ onImageSelected, onClear }: UploadZoneProps
             accept="image/*"
             onChange={handleFileChange}
           />
-          <div className="p-4 bg-violet-100 dark:bg-violet-900/40 rounded-2xl text-violet-600 dark:text-violet-400 mb-4 transition-transform duration-300">
+          <div className="p-4 bg-accent/10 rounded-2xl text-accent mb-4 transition-transform duration-300">
             <svg
               className="w-8 h-8"
               fill="none"
@@ -104,22 +110,22 @@ export default function UploadZone({ onImageSelected, onClear }: UploadZoneProps
               ></path>
             </svg>
           </div>
-          <p className="text-base font-semibold text-slate-700 dark:text-slate-300 text-center mb-1">
+          <p className="text-base font-semibold text-primary text-center mb-1">
             スクリーンショット画像をドラッグ＆ドロップ
           </p>
-          <p className="text-sm text-slate-500 dark:text-slate-400 text-center mb-4">
+          <p className="text-sm text-secondary text-center mb-4">
             または、ファイルをクリックして選択
           </p>
           <button
             type="button"
-            className="px-4 py-2 text-sm font-medium text-white bg-violet-600 hover:bg-violet-700 active:bg-violet-800 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg active:scale-95"
+            className="px-4 py-2 text-sm font-medium text-accent-text bg-accent hover:bg-accent-hover active:opacity-90 rounded-xl transition-all duration-200 shadow-md hover:shadow-lg active:scale-95"
           >
             画像を選択する
           </button>
         </div>
       ) : (
-        <div className="relative flex flex-col items-center justify-center w-full p-4 border border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900 shadow-xl overflow-hidden animate-fadeIn">
-          <div className="relative w-full max-h-[500px] flex items-center justify-center rounded-lg overflow-hidden bg-slate-50 dark:bg-slate-950 mb-4 border border-slate-100 dark:border-slate-800">
+        <div className="relative flex flex-col items-center justify-center w-full p-4 border border-border rounded-2xl bg-card-bg shadow-xl overflow-hidden animate-fadeIn">
+          <div className="relative w-full max-h-[500px] flex items-center justify-center rounded-lg overflow-hidden bg-secondary-bg mb-4 border border-border">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={previewUrl}
@@ -147,7 +153,7 @@ export default function UploadZone({ onImageSelected, onClear }: UploadZoneProps
               ></path>
             </svg>
           </button>
-          <p className="text-xs text-slate-400 dark:text-slate-500">
+          <p className="text-xs text-secondary/70">
             スマートフォン等の縦長画像プレビューに対応しています
           </p>
         </div>
