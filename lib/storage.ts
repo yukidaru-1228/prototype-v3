@@ -157,3 +157,70 @@ export const saveGroupWithEvents = (
 
   return { group: createdGroup, events: createdEvents };
 };
+
+// --- Overlap and Busyness logic (v3) ---
+
+// 2つの予定が時間的に重なっているか判定する
+export function isOverlapping(
+  dateA: string, startA: string, endA: string,
+  dateB: string, startB: string, endB: string
+): boolean {
+  // 日付が違えば重複なし
+  if (dateA !== dateB) return false;
+  // 時刻が未設定の予定は終日扱いとし、同日なら重複候補とする
+  if (!startA || !endA || !startB || !endB) return true;
+
+  // "HH:MM" を分に変換
+  const toMin = (t: string) => {
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + m;
+  };
+  const s1 = toMin(startA), e1 = toMin(endA);
+  const s2 = toMin(startB), e2 = toMin(endB);
+
+  // 重なり判定（端が接するだけは重複としない）
+  return s1 < e2 && s2 < e1;
+}
+
+// 新しい予定と既存の全予定を照合し、重複する予定を返す
+export function findConflicts(newEvent: Omit<ScheduleEvent, 'id' | 'createdAt'>): ScheduleEvent[] {
+  const existing = getEvents(); // 既存の予定取得
+  return existing.filter(ev =>
+    isOverlapping(
+      newEvent.date, newEvent.startTime, newEvent.endTime,
+      ev.date, ev.startTime, ev.endTime
+    )
+  );
+}
+
+// 指定日の埋まり具合を0〜1で返す
+export function getDayBusyness(date: string): number {
+  const events = getEvents().filter(ev => ev.date === date);
+  if (events.length === 0) return 0;
+
+  // 時刻が設定された予定の合計時間（分）を算出
+  let totalMinutes = 0;
+  let allDayCount = 0;
+  for (const ev of events) {
+    if (ev.startTime && ev.endTime) {
+      const toMin = (t: string) => {
+        const [h, m] = t.split(":").map(Number);
+        return h * 60 + m;
+      };
+      totalMinutes += Math.max(0, toMin(ev.endTime) - toMin(ev.startTime));
+    } else {
+      allDayCount++; // 終日予定は固定で2時間分とカウント
+      totalMinutes += 120;
+    }
+  }
+  // 活動時間帯を1日12時間（720分）と仮定して正規化
+  return Math.min(1, totalMinutes / 720);
+}
+
+// 0（緑）〜1（赤）を緑→黄→赤のグラデーションで返す
+export function getBusynessColor(score: number): string {
+  if (score === 0) return "transparent"; // 予定なしは無色
+  // HSL: 120度(緑) → 0度(赤)
+  const hue = 120 - Math.round(120 * score);
+  return `hsl(${hue}, 70%, 50%)`;
+}

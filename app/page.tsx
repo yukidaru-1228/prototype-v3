@@ -16,12 +16,41 @@ export default function Home() {
   const [selectedGroup, setSelectedGroup] = useState<EventGroup | null>(null);
   const [viewMode, setViewMode] = useState<"month" | "week">("month");
   const [isLoaded, setIsLoaded] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
     setEvents(getEvents());
     setGroups(getGroups());
     setIsLoaded(true);
+
+    // 初期テーマの設定
+    if (typeof window !== "undefined") {
+      const isDarkSystem = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const savedTheme = localStorage.getItem("theme") as "light" | "dark" | null;
+      const initialTheme = savedTheme || (isDarkSystem ? "dark" : "light");
+      setTheme(initialTheme);
+      if (initialTheme === "dark") {
+        document.documentElement.classList.add("dark");
+        document.documentElement.classList.remove("light");
+      } else {
+        document.documentElement.classList.add("light");
+        document.documentElement.classList.remove("dark");
+      }
+    }
   }, []);
+
+  const toggleTheme = () => {
+    const nextTheme = theme === "light" ? "dark" : "light";
+    setTheme(nextTheme);
+    localStorage.setItem("theme", nextTheme);
+    if (nextTheme === "dark") {
+      document.documentElement.classList.add("dark");
+      document.documentElement.classList.remove("light");
+    } else {
+      document.documentElement.classList.add("light");
+      document.documentElement.classList.remove("dark");
+    }
+  };
 
   const handleReloadData = () => {
     setEvents(getEvents());
@@ -94,6 +123,25 @@ export default function Home() {
           </div>
           
           <div className="flex flex-wrap items-center gap-3">
+            {/* テーマ切り替えボタン */}
+            <button
+              onClick={toggleTheme}
+              className="p-3 bg-secondary-bg hover:bg-secondary-bg/85 border border-border text-primary rounded-2xl transition-all duration-200 shadow-sm active:scale-95 flex items-center justify-center"
+              title={theme === "light" ? "ダークモードに切り替え" : "ライトモードに切り替え"}
+            >
+              {theme === "light" ? (
+                // 月アイコン
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                </svg>
+              ) : (
+                // 太陽アイコン
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m0-12.728l.707.707m12.728 12.728l.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+                </svg>
+              )}
+            </button>
+
             {/* 月/週 表示切り替え */}
             <div className="flex bg-secondary-bg p-1 rounded-2xl border border-border">
               <button

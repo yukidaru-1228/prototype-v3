@@ -7,9 +7,10 @@ type EventCardProps = {
   event: Omit<ScheduleEvent, "id" | "createdAt"> & { tempId: string };
   onChange: (tempId: string, updatedEvent: Omit<ScheduleEvent, "id" | "createdAt"> & { tempId: string }) => void;
   onRemove: (tempId: string) => void;
+  conflicts: ScheduleEvent[];
 };
 
-export default function EventCard({ event, onChange, onRemove }: EventCardProps) {
+export default function EventCard({ event, onChange, onRemove, conflicts }: EventCardProps) {
   const handleChange = (field: keyof Omit<ScheduleEvent, "id" | "createdAt">, value: string) => {
     onChange(event.tempId, {
       ...event,
@@ -17,8 +18,60 @@ export default function EventCard({ event, onChange, onRemove }: EventCardProps)
     });
   };
 
+  // 予定の重複警告の判定
+  const hasTime = event.startTime && event.endTime;
+  const strictConflicts = conflicts.filter(c => hasTime && c.startTime && c.endTime);
+  const mildConflicts = conflicts.filter(c => !hasTime || !c.startTime || !c.endTime);
+
   return (
-    <div className="w-full p-6 border border-border rounded-2xl bg-card-bg shadow-lg hover:shadow-xl transition-all duration-300 relative group animate-fadeIn">
+    <div 
+      className="w-full p-6 border border-border rounded-2xl bg-card-bg shadow-lg hover:shadow-xl transition-all duration-300 relative group animate-fadeIn"
+      style={{
+        backgroundColor: strictConflicts.length > 0 
+          ? "rgba(239, 68, 68, 0.1)" // var(--danger) opacity 0.1
+          : mildConflicts.length > 0
+          ? "rgba(245, 158, 11, 0.05)" // var(--warning) or amber opacity 0.05
+          : undefined,
+        borderColor: strictConflicts.length > 0 
+          ? "var(--danger)" 
+          : mildConflicts.length > 0 
+          ? "#f59e0b" // warning color
+          : undefined
+      }}
+    >
+      {/* 警告表示 */}
+      {strictConflicts.length > 0 && (
+        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold rounded-xl flex items-start gap-2">
+          <span className="text-sm leading-none">⚠️</span>
+          <div>
+            {strictConflicts.map((c, idx) => {
+              const formattedDate = c.date.split("-").slice(1).map(Number).join("月") + "日";
+              return (
+                <div key={idx}>
+                  {formattedDate} {c.startTime}〜 の『{c.title}』と時間が重なっています
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* 弱い注意表示 */}
+      {strictConflicts.length === 0 && mildConflicts.length > 0 && (
+        <div className="mb-4 p-3 bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-semibold rounded-xl flex items-start gap-2">
+          <span className="text-sm leading-none">⚠️</span>
+          <div>
+            {mildConflicts.map((c, idx) => {
+              const formattedDate = c.date.split("-").slice(1).map(Number).join("月") + "日";
+              return (
+                <div key={idx}>
+                  同日の『{c.title}』(終日または時間未設定) が存在します
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
       {/* 削除ボタン（右上） */}
       <button
         onClick={() => onRemove(event.tempId)}

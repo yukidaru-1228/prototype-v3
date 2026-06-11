@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ScheduleEvent, EventGroup } from "../../lib/types";
-import { saveGroupWithEvents } from "../../lib/storage";
+import { saveGroupWithEvents, findConflicts } from "../../lib/storage";
 import UploadZone from "../../components/UploadZone";
 import EventCard from "../../components/EventCard";
 
@@ -361,14 +361,18 @@ export default function UploadPage() {
                       含まれる予定 ({group.events.length}件)
                     </h4>
                     <div className="space-y-4 border-l-4 border-accent/40 pl-4">
-                      {group.events.map((event) => (
-                        <EventCard
-                          key={event.tempId}
-                          event={event}
-                          onChange={(tempId, updated) => handleEventChange(group.tempId, tempId, updated)}
-                          onRemove={(tempId) => handleRemoveEvent(group.tempId, tempId)}
-                        />
-                      ))}
+                      {group.events.map((event) => {
+                        const eventConflicts = findConflicts(event);
+                        return (
+                          <EventCard
+                            key={event.tempId}
+                            event={event}
+                            onChange={(tempId, updated) => handleEventChange(group.tempId, tempId, updated)}
+                            onRemove={(tempId) => handleRemoveEvent(group.tempId, tempId)}
+                            conflicts={eventConflicts}
+                          />
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -391,13 +395,27 @@ export default function UploadPage() {
                 >
                   やり直す
                 </button>
-                <button
-                  onClick={handleSaveAll}
-                  disabled={extractedGroups.length === 0}
-                  className="w-full sm:w-auto px-8 py-3 font-bold text-accent-text bg-accent hover:bg-accent-hover active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-2xl shadow-lg transition-all duration-200"
-                >
-                  カレンダーに追加 ({extractedGroups.reduce((acc, g) => acc + g.events.length, 0)}件の予定)
-                </button>
+                {(() => {
+                  const totalEventsCount = extractedGroups.reduce((acc, g) => acc + g.events.length, 0);
+                  // 1つでも厳密な重複(startTime, endTimeが両者にある場合の重なり)があるか判定
+                  const hasStrictConflict = extractedGroups.some(g => 
+                    g.events.some(e => {
+                      const conflicts = findConflicts(e);
+                      const hasTime = e.startTime && e.endTime;
+                      return conflicts.some(c => hasTime && c.startTime && c.endTime);
+                    })
+                  );
+
+                  return (
+                    <button
+                      onClick={handleSaveAll}
+                      disabled={extractedGroups.length === 0}
+                      className="w-full sm:w-auto px-8 py-3 font-bold text-accent-text bg-accent hover:bg-accent-hover active:scale-95 disabled:opacity-50 disabled:pointer-events-none rounded-2xl shadow-lg transition-all duration-200"
+                    >
+                      {hasStrictConflict ? "重複を承知で追加する" : "カレンダーに追加"} ({totalEventsCount}件の予定)
+                    </button>
+                  );
+                })()}
               </div>
             </div>
           </div>

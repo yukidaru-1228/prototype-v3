@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ScheduleEvent, EventGroup } from "../lib/types";
+import { getDayBusyness, getBusynessColor } from "../lib/storage";
 
 type CalendarProps = {
   events: ScheduleEvent[];
@@ -176,83 +177,109 @@ export default function Calendar({ events, groups, onEventClick, onGroupClick }:
           const currentMonth = isCurrentMonth(date);
           const today = isToday(date);
           const dayItems = getDayItems(date);
+          const dateStr = formatDate(date);
+          const busynessScore = getDayBusyness(dateStr);
+          const busynessColor = getBusynessColor(busynessScore);
 
           return (
             <div
               key={index}
-              className={`min-h-[85px] md:min-h-[110px] p-2 flex flex-col transition-colors duration-200 ${
+              className={`min-h-[85px] md:min-h-[110px] p-2 flex flex-col transition-colors duration-200 relative ${
                 currentMonth
                   ? "bg-card-bg"
                   : "bg-secondary-bg/50 text-secondary/70"
               }`}
             >
-              {/* 日付番号 */}
-              <div className="flex justify-between items-center mb-1">
-                <span
-                  className={`flex items-center justify-center w-6 h-6 text-xs font-semibold rounded-full ${
-                    today
-                      ? "bg-accent text-accent-text shadow-md shadow-accent/20"
-                      : currentMonth
-                      ? date.getDay() === 0
-                        ? "text-danger"
-                        : date.getDay() === 6
-                        ? "text-accent"
-                        : "text-primary"
-                      : "text-secondary"
-                  }`}
-                >
-                  {date.getDate()}
-                </span>
-              </div>
+              {/* ヒートマップ背景色 (opacity 0.25) */}
+              {busynessScore > 0 && (
+                <div 
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    backgroundColor: busynessColor,
+                    opacity: 0.25
+                  }}
+                />
+              )}
 
-              {/* 日付ごとの予定リスト */}
-              <div className="flex-1 space-y-1 overflow-y-auto max-h-[70px] md:max-h-[90px] pr-0.5 scrollbar-thin">
-                {dayItems.map((item) => {
-                  if (item.type === "group") {
-                    const group = item.data;
-                    return (
-                      <button
-                        key={group.id}
-                        onClick={() => onGroupClick(group)}
-                        style={{
-                          backgroundColor: group.color + "20",
-                          borderColor: group.color + "40",
-                          color: group.color,
-                        }}
-                        className="w-full text-left px-2 py-1 text-[10px] md:text-xs rounded-lg border transition-all duration-200 truncate block shadow-sm hover:scale-[1.01]"
-                        title={`グループ: ${group.title}`}
-                      >
-                        <div className="font-semibold flex items-center gap-1">
-                          <span className="text-[8px] px-1 bg-white/70 dark:bg-slate-900/70 border border-current rounded font-medium scale-90">G</span>
-                          <span className="truncate">{group.title}</span>
-                        </div>
-                      </button>
-                    );
-                  } else {
-                    const event = item.data;
-                    return (
-                      <button
-                        key={event.id}
-                        onClick={() => onEventClick(event)}
-                        className="w-full text-left px-2 py-1 text-[10px] md:text-xs rounded-lg bg-secondary-bg hover:bg-secondary-bg/80 border border-border text-primary transition-all duration-200 truncate block shadow-sm hover:scale-[1.01]"
-                        title={`予定: ${event.startTime || "終日"} ${event.title}`}
-                      >
-                        <div className="font-semibold flex items-center gap-1">
-                          {event.startTime && (
-                            <span className="opacity-75 flex-shrink-0 text-[9px]">
-                              {event.startTime}
-                            </span>
-                          )}
-                          <span className="truncate">{event.title}</span>
-                        </div>
-                      </button>
-                    );
-                  }
-                })}
+              {/* 日付コンテンツ */}
+              <div className="relative z-10 flex flex-col flex-1">
+                {/* 日付番号 */}
+                <div className="flex justify-between items-center mb-1">
+                  <span
+                    className={`flex items-center justify-center w-6 h-6 text-xs font-semibold rounded-full ${
+                      today
+                        ? "bg-accent text-accent-text shadow-md shadow-accent/20"
+                        : currentMonth
+                        ? date.getDay() === 0
+                          ? "text-danger"
+                          : date.getDay() === 6
+                          ? "text-accent"
+                          : "text-primary"
+                        : "text-secondary"
+                    }`}
+                  >
+                    {date.getDate()}
+                  </span>
+                </div>
+
+                {/* 日付ごとの予定リスト */}
+                <div className="flex-1 space-y-1 overflow-y-auto max-h-[70px] md:max-h-[90px] pr-0.5 scrollbar-thin">
+                  {dayItems.map((item) => {
+                    if (item.type === "group") {
+                      const group = item.data;
+                      return (
+                        <button
+                          key={group.id}
+                          onClick={() => onGroupClick(group)}
+                          style={{
+                            backgroundColor: group.color + "20",
+                            borderColor: group.color + "40",
+                            color: group.color,
+                          }}
+                          className="w-full text-left px-2 py-1 text-[10px] md:text-xs rounded-lg border transition-all duration-200 truncate block shadow-sm hover:scale-[1.01]"
+                          title={`グループ: ${group.title}`}
+                        >
+                          <div className="font-semibold flex items-center gap-1">
+                            <span className="text-[8px] px-1 bg-white/70 dark:bg-slate-900/70 border border-current rounded font-medium scale-90">G</span>
+                            <span className="truncate">{group.title}</span>
+                          </div>
+                        </button>
+                      );
+                    } else {
+                      const event = item.data;
+                      return (
+                        <button
+                          key={event.id}
+                          onClick={() => onEventClick(event)}
+                          className="w-full text-left px-2 py-1 text-[10px] md:text-xs rounded-lg bg-secondary-bg hover:bg-secondary-bg/80 border border-border text-primary transition-all duration-200 truncate block shadow-sm hover:scale-[1.01]"
+                          title={`予定: ${event.startTime || "終日"} ${event.title}`}
+                        >
+                          <div className="font-semibold flex items-center gap-1">
+                            {event.startTime && (
+                              <span className="opacity-75 flex-shrink-0 text-[9px]">
+                                {event.startTime}
+                              </span>
+                            )}
+                            <span className="truncate">{event.title}</span>
+                          </div>
+                        </button>
+                      );
+                    }
+                  })}
+                </div>
               </div>
             </div>
           );
         })}
+      </div>
+
+      {/* 凡例の追加 */}
+      <div className="px-6 py-4 border-t border-border flex items-center justify-end bg-secondary-bg/20">
+        <div className="flex items-center gap-2 text-xs font-semibold text-secondary">
+          <span>空いている 🟢</span>
+          <div className="w-24 h-2 rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500" />
+          <span>🔴 詰まっている</span>
+        </div>
       </div>
     </div>
   );

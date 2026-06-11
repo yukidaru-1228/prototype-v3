@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ScheduleEvent, EventGroup } from "../lib/types";
+import { getDayBusyness, getBusynessColor } from "../lib/storage";
 
 type WeekCalendarProps = {
   events: ScheduleEvent[];
@@ -180,16 +181,29 @@ export default function WeekCalendar({ events, groups, onEventClick, onGroupClic
           const dayItems = getDayItems(day);
           const today = isToday(day);
           const dayOfWeekIdx = day.getDay();
+          const busynessScore = getDayBusyness(formattedStr);
+          const busynessColor = getBusynessColor(busynessScore);
           
           return (
             <div
               key={formattedStr}
-              className={`p-4 flex flex-col md:flex-row gap-4 transition-colors duration-200 ${
+              className={`p-4 flex flex-col md:flex-row gap-4 transition-colors duration-200 relative ${
                 today ? "bg-accent/5" : "bg-card-bg"
               }`}
             >
+              {/* ヒートマップ帯 (6px) */}
+              {busynessScore > 0 && (
+                <div 
+                  className="absolute top-0 left-0 right-0 pointer-events-none"
+                  style={{
+                    backgroundColor: busynessColor,
+                    height: '6px'
+                  }}
+                />
+              )}
+
               {/* 日付ラベル (左軸) */}
-              <div className="w-full md:w-32 flex flex-row md:flex-col justify-between md:justify-start items-center md:items-start flex-shrink-0">
+              <div className="w-full md:w-32 flex flex-row md:flex-col justify-between md:justify-start items-center md:items-start flex-shrink-0 pt-1">
                 <div className="flex items-center gap-2">
                   <span
                     className={`flex items-center justify-center w-8 h-8 text-sm font-bold rounded-full ${
@@ -220,7 +234,7 @@ export default function WeekCalendar({ events, groups, onEventClick, onGroupClic
               </div>
 
               {/* 日ごとの予定 (右コンテンツ) */}
-              <div className="flex-1 space-y-4">
+              <div className="flex-1 space-y-4 pt-1">
                 {dayItems.length === 0 ? (
                   <p className="text-sm text-secondary/50 italic py-2">予定はありません</p>
                 ) : (
@@ -355,6 +369,15 @@ export default function WeekCalendar({ events, groups, onEventClick, onGroupClic
             </div>
           );
         })}
+      </div>
+
+      {/* 凡例の追加 */}
+      <div className="px-6 py-4 border-t border-border flex items-center justify-end bg-secondary-bg/20">
+        <div className="flex items-center gap-2 text-xs font-semibold text-secondary">
+          <span>空いている 🟢</span>
+          <div className="w-24 h-2 rounded-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500" />
+          <span>🔴 詰まっている</span>
+        </div>
       </div>
     </div>
   );

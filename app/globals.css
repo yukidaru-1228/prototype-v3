@@ -16,8 +16,9 @@
   --success: #22c55e;
 }
 
+/* システム設定のダークモード、または明示的な .dark クラス適用時 */
 @media (prefers-color-scheme: dark) {
-  :root {
+  html:not(.light) :root {
     --bg-primary: #111827;
     --bg-secondary: #1f2937;
     --bg-card: #1f2937;
@@ -30,6 +31,20 @@
     --danger: #f87171;
     --success: #4ade80;
   }
+}
+
+html.dark :root {
+  --bg-primary: #111827;
+  --bg-secondary: #1f2937;
+  --bg-card: #1f2937;
+  --text-primary: #f9fafb;
+  --text-secondary: #9ca3af;
+  --border-color: #374151;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-text: #111827;
+  --danger: #f87171;
+  --success: #4ade80;
 }
 
 body {
